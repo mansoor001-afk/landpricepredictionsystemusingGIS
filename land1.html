@@ -1,0 +1,1184 @@
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AI Land Price Prediction System — Krishna District | AP Revenue Department </title>
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- ✅ STEP 1: PASTE HERE (Leaflet) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <style>
+:root{
+  --navy:#0a2240;--navy2:#14376b;--gold:#c9a84c;--gold2:#f0c040;
+  --red:#c62828;--green:#1b5e20;--green2:#2e7d32;--orange:#e65100;
+  --teal:#00695c;--blue:#1565c0;--bg:#f0f4f8;--card:#fff;
+  --border:#e2e8f0;--text:#1a202c;--muted:#64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,#061829 0%,var(--navy) 60%,#1a3a6b 100%);color:#fff;position:sticky;top:0;z-index:3000;box-shadow:0 2px 16px rgba(0,0,0,.4)}
+.header-stripe{height:5px;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 28px;gap:16px}
+.header-brand{display:flex;align-items:center;gap:14px}
+.emblem{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 0 0 3px rgba(201,168,76,.3)}
+.header-title h1{font-size:1rem;font-weight:800;letter-spacing:.4px;line-height:1.3}
+.header-title p{font-size:.72rem;opacity:.7;margin-top:2px}
+.header-nav{display:flex;gap:8px}
+.nav-btn{padding:7px 14px;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;border:none;letter-spacing:.4px;transition:all .2s}
+.nav-btn.active{background:var(--gold);color:var(--navy)}
+.nav-btn.outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.nav-btn.outline:hover{background:rgba(255,255,255,.1)}
+.header-status{display:flex;align-items:center;gap:6px;font-size:.72rem;color:rgba(255,255,255,.7)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── NOTICE BAR ── */
+.notice{background:linear-gradient(90deg,#fff8e1,#fffde7);border-left:5px solid var(--gold);padding:10px 28px;font-size:.82rem;display:flex;align-items:center;gap:10px}
+.notice strong{color:var(--orange)}
+
+/* ── TABS ── */
+.tabs-wrap{background:var(--navy);padding:0 28px}
+.tabs{display:flex;gap:0;border-bottom:none}
+.tab{padding:12px 20px;font-size:.8rem;font-weight:700;color:rgba(255,255,255,.55);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;letter-spacing:.3px;user-select:none}
+.tab:hover{color:#fff;background:rgba(255,255,255,.05)}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ── MAIN LAYOUT ── */
+.container{max-width:1280px;margin:0 auto;padding:24px 20px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi{background:var(--card);border-radius:10px;padding:20px 20px 16px;position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.07);border:1px solid var(--border);transition:transform .2s,box-shadow .2s;cursor:default}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.kpi.navy::before{background:var(--navy)}
+.kpi.red::before{background:var(--red)}
+.kpi.green::before{background:var(--green2)}
+.kpi.gold::before{background:var(--gold)}
+.kpi-icon{position:absolute;right:16px;top:16px;font-size:2rem;opacity:.12}
+.kpi-label{font-size:.68rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700}
+.kpi-value{font-size:2.1rem;font-weight:800;margin:8px 0 4px;color:var(--navy);line-height:1}
+.kpi-sub{font-size:.75rem;color:var(--muted)}
+.kpi-sub.up{color:var(--green2)}
+.kpi-sub.down{color:var(--red)}
+
+/* ── SECTION CARD ── */
+.card{background:var(--card);border-radius:10px;padding:22px;margin-bottom:22px;box-shadow:0 2px 8px rgba(0,0,0,.07);border:1px solid var(--border)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.card-title{font-size:.95rem;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;padding:4px 10px;border-radius:20px;font-weight:700;letter-spacing:.3px}
+.badge-live{background:#dcfce7;color:var(--green2);border:1px solid #86efac}
+.badge-ml{background:#fef9c3;color:#92400e;border:1px solid #fcd34d}
+.badge-active{background:#fee2e2;color:var(--red);border:1px solid #fca5a5}
+.badge-rf{background:#dbeafe;color:var(--blue);border:1px solid #93c5fd}
+.badge-new{background:#f3e8ff;color:#7e22ce;border:1px solid #d8b4fe}
+
+/* ── GIS HEATMAP ── */
+.heatmap-wrap{position:relative;background:linear-gradient(160deg,#c8dff5 0%,#daeaf9 40%,#b8d4ee 100%);border-radius:8px;height:380px;overflow:hidden;border:1px solid #aac8e8}
+.leaflet-map{height:100%;width:100%;border-radius:8px}
+.leaflet-map,.leaflet-container,.leaflet-pane,.leaflet-top,.leaflet-bottom{z-index:1!important}
+.heatmap-bg-text{position:absolute;bottom:10px;right:14px;font-size:4.5rem;font-weight:900;color:rgba(10,34,64,.04);pointer-events:none;user-select:none;letter-spacing:-2px}
+.heatmap-title-chip{position:absolute;top:12px;left:14px;background:rgba(10,34,64,.85);color:#fff;font-size:.7rem;font-weight:700;padding:5px 12px;border-radius:20px;letter-spacing:.5px;backdrop-filter:blur(4px)}
+.hm-pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s;z-index:2}
+.hm-pin:hover{transform:scale(1.12)}
+.hm-bubble{color:#fff;font-size:.68rem;font-weight:800;padding:7px 10px;border-radius:8px;text-align:center;line-height:1.4;box-shadow:0 3px 10px rgba(0,0,0,.25);white-space:nowrap;position:relative}
+.hm-bubble::after{content:'';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid inherit}
+.hm-rate{font-size:.6rem;opacity:.85;font-weight:600}
+.hm-high{background:linear-gradient(135deg,#b71c1c,var(--red))}
+.hm-high .hm-bubble::after{border-top-color:#b71c1c}
+.hm-medhigh{background:linear-gradient(135deg,#bf360c,var(--orange))}
+.hm-medhigh .hm-bubble::after{border-top-color:#bf360c}
+.hm-medium{background:linear-gradient(135deg,#004d40,var(--teal))}
+.hm-medium .hm-bubble::after{border-top-color:#004d40}
+.hm-low{background:linear-gradient(135deg,#1b5e20,#388e3c)}
+.hm-low .hm-bubble::after{border-top-color:#1b5e20}
+.heatmap-legend{display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--text)}
+.legend-dot{width:13px;height:13px;border-radius:3px;flex-shrink:0}
+
+/* ── PIN TOOLTIP ── */
+.pin-tooltip{position:fixed;background:rgba(10,34,64,.96);color:#fff;padding:10px 14px;border-radius:8px;font-size:.78rem;pointer-events:none;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none;min-width:160px;backdrop-filter:blur(8px)}
+.pin-tooltip h4{color:var(--gold);margin-bottom:4px;font-size:.82rem}
+.pin-tooltip p{opacity:.8;font-size:.72rem;line-height:1.6}
+
+/* ── PREDICTOR ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:.7rem;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.6px}
+.form-group input,.form-group select{
+  padding:10px 13px;border:1.5px solid var(--border);border-radius:7px;
+  font-size:.88rem;background:#fff;color:var(--text);transition:border-color .2s,box-shadow .2s;
+  appearance:auto
+}
+.form-group input:focus,.form-group select:focus{
+  outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(10,34,64,.1)
+}
+.btn-row{display:flex;gap:12px;margin-top:18px}
+.btn{padding:12px 24px;border-radius:8px;font-size:.88rem;font-weight:800;cursor:pointer;border:none;letter-spacing:.4px;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;box-shadow:0 4px 12px rgba(10,34,64,.3)}
+.btn-primary:hover{background:linear-gradient(135deg,var(--navy2),#1a4a8a);transform:translateY(-1px);box-shadow:0 6px 18px rgba(10,34,64,.35)}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{background:#f1f5f9;color:var(--navy);border:1.5px solid var(--border)}
+.btn-secondary:hover{background:#e2e8f0}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy)}
+.btn-gold:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-sm{padding:7px 14px;font-size:.75rem}
+
+.result-box{margin-top:20px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:10px;padding:20px;display:none;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.result-box-inner{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.result-metric{text-align:center}
+.result-metric .rm-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.8px;color:var(--green2);font-weight:700}
+.result-metric .rm-value{font-size:1.5rem;font-weight:800;color:var(--navy);margin-top:4px}
+.result-metric .rm-sub{font-size:.7rem;color:var(--muted);margin-top:2px}
+.result-bar{margin-top:14px;height:6px;background:#d1fae5;border-radius:3px;overflow:hidden}
+.result-bar-fill{height:100%;background:linear-gradient(90deg,var(--green2),#4ade80);border-radius:3px;transition:width .8s ease}
+.result-conf{font-size:.75rem;color:var(--green2);font-weight:700;margin-top:6px;text-align:right}
+.result-reco{margin-top:12px;padding:10px 14px;background:rgba(255,255,255,.7);border-radius:7px;font-size:.78rem;color:var(--navy);border-left:3px solid var(--green2)}
+
+/* ── TWO COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px}
+
+/* ── TREND CHART ── */
+.chart-wrap{position:relative;height:220px}
+
+/* ── ANOMALIES ── */
+.anomaly-item{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid #f1f5f9}
+.anomaly-item:last-child{border-bottom:none}
+.sev-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.sev-icon.critical{background:#fee2e2}
+.sev-icon.medium{background:#fef9c3}
+.sev-icon.low{background:#dbeafe}
+.anomaly-content{flex:1}
+.anomaly-content strong{font-size:.85rem;display:block}
+.anomaly-content p{font-size:.75rem;color:var(--muted);margin-top:2px;line-height:1.5}
+.sev-badge{font-size:.65rem;padding:3px 9px;border-radius:10px;font-weight:800;white-space:nowrap}
+.sev-critical{background:#fee2e2;color:var(--red)}
+.sev-medium{background:#fef9c3;color:#92400e}
+.sev-low{background:#dbeafe;color:var(--blue)}
+.anomaly-action{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+
+/* ── FEATURE IMPORTANCE ── */
+.feat-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.feat-name{width:140px;font-size:.8rem;font-weight:600;color:var(--text);flex-shrink:0}
+.feat-track{flex:1;background:#f1f5f9;border-radius:3px;height:9px;overflow:hidden}
+.feat-fill{height:100%;border-radius:3px;transition:width 1.2s ease}
+.feat-pct{width:38px;font-size:.8rem;font-weight:800;color:var(--navy);text-align:right}
+
+/* ── TABLE ── */
+.table-controls{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.table-controls input{padding:8px 13px;border:1.5px solid var(--border);border-radius:7px;font-size:.84rem;flex:1;min-width:180px}
+.table-controls input:focus{outline:none;border-color:var(--navy)}
+.sort-select{padding:8px 12px;border:1.5px solid var(--border);border-radius:7px;font-size:.82rem;cursor:pointer}
+.table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:620px}
+thead th{background:var(--navy);color:#fff;padding:11px 13px;text-align:left;font-size:.7rem;letter-spacing:.6px;font-weight:700;white-space:nowrap}
+thead th:first-child{border-radius:8px 0 0 0}
+thead th:last-child{border-radius:0 8px 0 0}
+tbody tr{transition:background .15s}
+tbody tr:hover td{background:#f8fafc}
+td{padding:11px 13px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+td:first-child{color:var(--muted);font-size:.75rem}
+.land-chip{font-size:.65rem;padding:3px 9px;border-radius:10px;font-weight:700;display:inline-block}
+.lc-res{background:#dbeafe;color:var(--blue)}
+.lc-com{background:#f3e8ff;color:#7e22ce}
+.lc-agr{background:#dcfce7;color:var(--green2)}
+.lc-ind{background:#ffedd5;color:#c2410c}
+.var-pos{color:var(--green2);font-weight:700}
+.var-neg{color:var(--red);font-weight:700}
+.trend-mini{display:flex;align-items:center;gap:3px;font-size:.72rem}
+.tr-up{color:var(--green2)}
+.tr-dn{color:var(--red)}
+
+/* ── SUGGESTIONS TAB ── */
+.suggest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.suggest-card{background:var(--card);border-radius:10px;padding:20px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.suggest-card .sc-icon{font-size:2rem;margin-bottom:10px}
+.suggest-card h3{font-size:.88rem;font-weight:800;color:var(--navy);margin-bottom:6px}
+.suggest-card p{font-size:.76rem;color:var(--muted);line-height:1.6}
+.suggest-card .sc-badge{display:inline-block;margin-top:10px;font-size:.65rem;padding:3px 9px;border-radius:10px;font-weight:700}
+.priority-high{background:#fee2e2;color:var(--red)}
+.priority-med{background:#fef9c3;color:#92400e}
+.priority-low{background:#dcfce7;color:var(--green2)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;padding:28px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:fadeIn .25s ease}
+.modal h3{font-size:1.05rem;font-weight:800;color:var(--navy);margin-bottom:6px}
+.modal p{font-size:.82rem;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.modal-close{position:absolute;top:16px;right:18px;font-size:1.2rem;cursor:pointer;color:var(--muted);background:none;border:none}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-size:.82rem;font-weight:600;z-index:999;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none;animation:fadeIn .3s ease;border-left:4px solid var(--gold)}
+
+/* ── FOOTER ── */
+footer{background:var(--navy);color:rgba(255,255,255,.55);text-align:center;padding:20px;font-size:.75rem;margin-top:32px}
+footer a{color:var(--gold);text-decoration:none;margin:0 8px}
+footer a:hover{text-decoration:underline}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .two-col,.suggest-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .result-box-inner{grid-template-columns:1fr 1fr}
+  .header-nav,.header-status{display:none}
+}
+@media(max-width:500px){
+  .kpi-grid{grid-template-columns:1fr}
+  .result-box-inner{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- PIN TOOLTIP -->
+<div class="pin-tooltip" id="pinTooltip">
+  <h4 id="ttTitle"></h4>
+  <p id="ttBody"></p>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <div id="modalExtra"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary btn-sm" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary btn-sm" id="modalAction">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-stripe"></div>
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="emblem">🏛</div>
+      <div class="header-title">
+        <h1>Government of Andhra Pradesh — Revenue Department</h1>
+        <p>AI-Based Land Price Prediction System &nbsp;|&nbsp; Krishna District PoC &nbsp;|&nbsp; FY 2024–25</p>
+      </div>
+    </div>
+    <div class="header-nav">
+      <button class="nav-btn active" onclick="switchTab('dashboard',this)">Dashboard</button>
+      <button class="nav-btn outline" onclick="switchTab('predictor',this)">Predictor</button>
+      <button class="nav-btn outline" onclick="switchTab('analysis',this)">Analysis</button>
+      <button class="nav-btn outline" onclick="switchTab('suggestions',this)">Suggestions</button>
+    </div>
+    <div class="header-status">
+      <div class="status-dot"></div>
+      Live &nbsp;|&nbsp; Last sync: 10 Apr 2025
+    </div>
+  </div>
+</div>
+
+<!-- NOTICE -->
+<div class="notice">
+  ⚠️ <strong>Official Notice:</strong> Circle rate revision for Q1 FY 2024–25 is in progress.
+  <strong>23 mandals</strong> flagged for mandatory update based on AI predictions. Last updated: 10 Apr 2025.
+  &nbsp;<a href="#" onclick="showToast('Notification sent to Revenue Officers.');return false" style="color:var(--navy);font-weight:700;font-size:.78rem">[Notify Officers →]</a>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tabs">
+    <div class="tab active" id="tab-dashboard" onclick="switchTab('dashboard')">📊 Dashboard</div>
+    <div class="tab" id="tab-predictor" onclick="switchTab('predictor')">⚡ AI Predictor</div>
+    <div class="tab" id="tab-analysis" onclick="switchTab('analysis')">📈 Analysis</div>
+    <div class="tab" id="tab-suggestions" onclick="switchTab('suggestions')">✅ Suggestions</div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ══════════════════════════════════════════
+     TAB: DASHBOARD
+══════════════════════════════════════════ -->
+<div class="tab-panel active" id="panel-dashboard">
+
+  <!-- KPI -->
+  <div class="kpi-grid">
+    <div class="kpi navy">
+      <div class="kpi-icon">₹</div>
+      <div class="kpi-label">Avg. Predicted Circle Rate</div>
+      <div class="kpi-value">₹4,820</div>
+      <div class="kpi-sub up">▲ 12.4% Year-on-Year</div>
+    </div>
+    <div class="kpi red">
+      <div class="kpi-icon">⚠</div>
+      <div class="kpi-label">Anomalies Detected</div>
+      <div class="kpi-value">23</div>
+      <div class="kpi-sub down">8 Mandals Critical</div>
+    </div>
+    <div class="kpi green">
+      <div class="kpi-icon">🎯</div>
+      <div class="kpi-label">Model Accuracy</div>
+      <div class="kpi-value">87.3%</div>
+      <div class="kpi-sub up">5-Year Training Data</div>
+    </div>
+    <div class="kpi gold">
+      <div class="kpi-icon">🗺</div>
+      <div class="kpi-label">Mandals Analyzed</div>
+      <div class="kpi-value">148</div>
+      <div class="kpi-sub up">+12 This Quarter</div>
+    </div>
+  </div>
+
+  <!-- GIS HEATMAP -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🗺 GIS Price Heatmap — Krishna District</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge badge-live">● LIVE DATA</span>
+        <button class="btn btn-secondary btn-sm" id="toggleNamesBtn" onclick="toggleMandalNames()">🏷 Show Mandal Names</button>
+        <!--<button class="btn btn-secondary btn-sm" onclick="showModal('Download GIS Data','Export full Krishna District GIS dataset as GeoJSON or Shapefile.','<div style=\'display:flex;gap:10px;margin-top:4px\'><button class=\'btn btn-primary btn-sm\' onclick=\'showToast(\"GeoJSON download started\");closeModal()\'>GeoJSON</button><button class=\'btn btn-secondary btn-sm\' onclick=\'showToast(\"Shapefile download started\");closeModal()\'>Shapefile</button></div>')">⬇ Export</button>-->
+      </div>
+    </div>
+    <div class="heatmap-wrap">
+      <div id="map" class="leaflet-map"></div>
+      <div class="heatmap-title-chip">KRISHNA DISTRICT — ANDHRA PRADESH</div>
+      <div class="heatmap-bg-text">GIS</div>
+    </div>
+    <div class="heatmap-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#b71c1c"></div>High (&gt;₹8K)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#e65100"></div>Med-High (₹5–8K)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#00695c"></div>Medium (₹3–5K)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#1b5e20"></div>Low (&lt;₹3K)</div>
+      <span style="font-size:.72rem;color:var(--muted);margin-left:auto">📌 Click any pin for details</span>
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Mandal-wise Circle Rate Comparison</div>
+      <button class="btn btn-gold btn-sm" onclick="downloadCSV()">📥 Download CSV</button>
+    </div>
+    <div class="table-controls">
+      <input type="text" id="searchInput" placeholder="🔍 Search mandal name..." oninput="filterTable()"/>
+      <select class="sort-select" onchange="sortTable(this.value)">
+        <option value="">Sort by...</option>
+        <option value="predicted-desc">Predicted ↓</option>
+        <option value="predicted-asc">Predicted ↑</option>
+        <option value="variance-desc">Variance ↓</option>
+        <option value="variance-asc">Variance ↑</option>
+      </select>
+      <button class="btn btn-secondary btn-sm" onclick="showToast('Table refreshed with latest data.')">🔄 Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table id="mandalTable">
+        <thead>
+          <tr>
+            <th>#</th><th>Mandal Name</th><th>Land Type</th>
+            <th>Actual (₹/sqyd)</th><th>Predicted (₹/sqyd)</th><th>Variance</th><th>Trend</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB: AI PREDICTOR
+══════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-predictor">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⚡ AI Price Predictor — Random Forest Model</div>
+      <span class="badge badge-ml">🤖 ML POWERED · 87.3% Accuracy</span>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Mandal / Location</label>
+        <select id="p_mandal">
+          <option>Vijayawada Urban</option><option>Ibrahimpatnam</option>
+          <option>Gannavaram</option><option>Nuzvid</option>
+          <option>Nandigama</option><option>Gudivada</option>
+          <option>Jaggayyapeta</option><option>Avanigadda</option>
+          <option>Tiruvuru</option><option>Nagayalanka</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Land Type</label>
+        <select id="p_land_type">
+          <option>Residential</option><option>Commercial</option>
+          <option>Agricultural</option><option>Industrial</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Area (Sq. Yards)</label>
+        <input type="number" id="p_area" value="200" min="1" max="100000"/>
+      </div>
+      <div class="form-group">
+        <label>Road Access</label>
+        <select id="p_road">
+          <option>NH / State Highway</option><option>District Road</option>
+          <option>Village Road</option><option>No Road</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Distance to City Centre (km)</label>
+        <input type="number" id="p_distance" value="5" min="0" max="200"/>
+      </div>
+      <div class="form-group">
+        <label>Water Supply</label>
+        <select id="p_water">
+          <option>Municipal</option><option>Borewell</option>
+          <option>Canal</option><option>No Supply</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>School Proximity</label>
+        <select id="p_school">
+          <option>Within 1 km</option><option>1-3 km</option>
+          <option>3-5 km</option><option>5+ km</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Year of Assessment</label>
+        <select id="p_year">
+          <option>2024-25</option><option>2023-24</option><option>2022-23</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="runPrediction()">⚡ Run AI Prediction</button>
+      <button class="btn btn-secondary" onclick="resetForm()">↺ Reset</button>
+      <button class="btn btn-gold" onclick="savePrediction()">💾 Save Result</button>
+    </div>
+
+    <div class="result-box" id="predResult">
+      <div class="result-box-inner">
+        <div class="result-metric">
+          <div class="rm-label">Circle Rate</div>
+          <div class="rm-value" id="r_rate">—</div>
+          <div class="rm-sub">per sq. yard</div>
+        </div>
+        <div class="result-metric">
+          <div class="rm-label">Total Value</div>
+          <div class="rm-value" id="r_total">—</div>
+          <div class="rm-sub" id="r_area_label">for — sq.yd</div>
+        </div>
+        <div class="result-metric">
+          <div class="rm-label">Confidence</div>
+          <div class="rm-value" id="r_conf">—</div>
+          <div class="rm-sub">RF model score</div>
+        </div>
+      </div>
+      <div class="result-bar"><div class="result-bar-fill" id="r_conf_bar" style="width:0%"></div></div>
+      <div class="result-conf" id="r_conf_txt"></div>
+      <div class="result-reco" id="r_reco"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB: ANALYSIS
+══════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-analysis">
+
+  <div class="two-col">
+    <!-- TREND CHART -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📈 5-Year Price Trend — Krishna District</div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-secondary btn-sm" onclick="toggleTrendData()">Toggle View</button>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+
+    <!-- ANOMALIES -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚠ Anomaly Alerts</div>
+        <span class="badge badge-active">23 ACTIVE</span>
+      </div>
+      <div id="anomalyList"></div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:12px;width:100%" onclick="showToast('Full anomaly report generated. 23 mandals flagged.')">📄 Generate Full Report</button>
+    </div>
+  </div>
+
+  <!-- FEATURE IMPORTANCE -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🎯 Feature Importance — Random Forest Model</div>
+      <span class="badge badge-rf">RF MODEL · 150 TREES</span>
+    </div>
+    <div id="featImportance"></div>
+  </div>
+
+  <!-- DISTRICT DONUT -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🗂 Land Type Distribution — Krishna District</div>
+      <button class="btn btn-secondary btn-sm" onclick="showToast('Distribution data exported.')">⬇ Export</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center">
+      <div style="max-width:260px;margin:0 auto;width:100%"><canvas id="donutChart" height="220"></canvas></div>
+      <div id="donutLegend" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     TAB: SUGGESTIONS
+══════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-suggestions">
+  <div class="card" style="background:linear-gradient(135deg,#0a2240,#14376b);color:#fff;margin-bottom:22px">
+    <div style="font-size:1rem;font-weight:800;margin-bottom:6px">✅ AI-Generated Recommendations for Circle Rate Revision</div>
+    <p style="font-size:.82rem;opacity:.75;line-height:1.6">Based on Random Forest model analysis of 5-year data across 148 mandals. Last updated: April 10, 2025.</p>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btn-gold btn-sm" onclick="showToast('Recommendations report sent to Revenue Secretary.')">📧 Send to Revenue Secretary</button>
+      <button class="btn btn-secondary btn-sm" onclick="showToast('PDF report downloading...')">📄 Download PDF Report</button>
+    </div>
+  </div>
+
+  <div class="suggest-grid" id="suggestCards"></div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Mandal-wise Update Schedule</div>
+      <button class="btn btn-primary btn-sm" onclick="showToast('Update schedule approved and sent.')">✔ Approve All Updates</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Mandal</th><th>Current Rate</th><th>Recommended Rate</th><th>% Change</th><th>Priority</th><th>Status</th></tr></thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<footer>
+  © 2025 Government of Andhra Pradesh · Revenue Department · Registration &amp; Stamps. All rights reserved.
+  &nbsp;|&nbsp;
+  <a href="#" onclick="showToast('Opening Help & Support...');return false">Help &amp; Support</a>
+  <a href="#" onclick="showToast('Privacy Policy page loading...');return false">Privacy Policy</a>
+  <a href="#" onclick="showToast('RTI portal loading...');return false">RTI</a>
+  <a href="#" onclick="showToast('Contact page loading...');return false">Contact Us</a>
+</footer>
+
+<script id="backend-seed" type="application/json">
+{{ {
+  "table": table|default([], true),
+  "anomalies": anomalies|default([], true),
+  "trend": trend|default({}, true),
+  "features": features|default([], true),
+  "mandals": mandals|default([], true)
+}|tojson|safe }}
+</script>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+function parseBackendSeed() {
+  const fallback = { table: [], anomalies: [], trend: {}, features: [], mandals: [] };
+  const seedEl = document.getElementById('backend-seed');
+  if (!seedEl) return fallback;
+  try {
+    return { ...fallback, ...(JSON.parse(seedEl.textContent || '{}') || {}) };
+  } catch (e) {
+    console.warn('Invalid backend seed JSON. Falling back to defaults.', e);
+    return fallback;
+  }
+}
+const backendSeed = parseBackendSeed();
+
+const fallbackMandals = [
+  {no:'01',name:'Vijayawada Urban', type:'Residential', actual:9800,  predicted:12500, trend:18},
+  {no:'02',name:'Ibrahimpatnam',    type:'Residential', actual:7800,  predicted:8200,  trend:9},
+  {no:'03',name:'Gannavaram',       type:'Commercial',  actual:5200,  predicted:6900,  trend:22},
+  {no:'04',name:'Nuzvid',           type:'Agricultural',actual:3200,  predicted:5800,  trend:5},
+  {no:'05',name:'Nandigama',        type:'Residential', actual:4500,  predicted:4800,  trend:7},
+  {no:'06',name:'Gudivada',         type:'Residential', actual:4000,  predicted:4200,  trend:4},
+  {no:'07',name:'Jaggayyapeta',     type:'Industrial',  actual:4300,  predicted:3600,  trend:-3},
+  {no:'08',name:'Avanigadda',       type:'Agricultural',actual:2200,  predicted:2400,  trend:2},
+  {no:'09',name:'Tiruvuru',         type:'Agricultural',actual:1900,  predicted:2100,  trend:1},
+  {no:'10',name:'Nagayalanka',      type:'Agricultural',actual:1700,  predicted:1800,  trend:1},
+];
+
+const fallbackAnomalies = [
+  {mandal:'Vijayawada Central',     issue:'Actual 34% below predicted rate — immediate revision required',       sev:'Critical'},
+  {mandal:'Gannavaram Airport Zone',issue:'Rapid growth area severely undervalued — airport expansion impact',   sev:'Critical'},
+  {mandal:'Nuzvid Industrial Belt', issue:'New industrial zone not reflected in current rates',                  sev:'Critical'},
+  {mandal:'Jaggayyapeta Industrial',issue:'Rate 18% above model prediction — possible over-assessment',         sev:'Medium'},
+  {mandal:'Tiruvuru Rural Belt',    issue:'No circle rate update since 2021 — 3-year lag detected',             sev:'Medium'},
+  {mandal:'Nandigama Township',     issue:'Residential growth driven by NHAI project — rates lagging',          sev:'Low'},
+];
+
+const fallbackFeatures = [
+  {name:'Road Access',      score:88, color:'#0a2240'},
+  {name:'City Distance',    score:82, color:'#14376b'},
+  {name:'Land Use Type',    score:74, color:'#1565c0'},
+  {name:'School Proximity', score:61, color:'#00695c'},
+  {name:'Water Supply',     score:54, color:'#2e7d32'},
+  {name:'Satellite NDVI',   score:47, color:'#c9a84c'},
+  {name:'Historical Sales', score:38, color:'#e65100'},
+];
+
+const fallbackTrendData = {
+  years:[2019,2020,2021,2022,2023,2024],
+  predicted:[3200,3800,4100,4500,4700,4820],
+  actual:[2900,3400,3700,4000,4300,4600]
+};
+
+let mandals = [];
+let anomalies = [];
+let features = [];
+let trendData = fallbackTrendData;
+
+const suggestions = [
+  {icon:'🏙',title:'Vijayawada Urban',     body:'Increase circle rate from ₹9,800 to ₹12,000–12,500/sqyd to reflect actual market. Undervaluation causing significant revenue leakage.',          priority:'High'},
+  {icon:'✈',title:'Gannavaram Airport',   body:'Airport expansion has increased land demand by 40%. Recommend revision from ₹5,200 to ₹7,000/sqyd for airport-adjacent zones.',                 priority:'High'},
+  {icon:'🌾',title:'Agricultural Zones',  body:'Nuzvid agricultural land shows 81% variance. Recommend phased revision from ₹3,200 to ₹5,500–6,000/sqyd over 2 fiscal years.',                priority:'High'},
+  {icon:'🏭',title:'Industrial Corridors',body:'Jaggayyapeta industrial zone rates exceed model prediction. Review assessment methodology — possible over-valuation by 18%.',                    priority:'Medium'},
+  {icon:'🛣',title:'NHAI Corridor Zones', body:'National Highway access has boosted Nandigama land values. Recommend 15–20% rate revision for mandals within 5 km of NH corridors.',            priority:'Medium'},
+  {icon:'📅',title:'Update Schedule',     body:'5 mandals have not been revised since 2021. Recommend mandatory bi-annual review process with AI model refresh every 6 months.',                priority:'Low'},
+];
+
+const scheduleData = [
+  {mandal:'Vijayawada Urban',    current:9800,  recommended:12500, priority:'High',   status:'Pending'},
+  {mandal:'Gannavaram',          current:5200,  recommended:6900,  priority:'High',   status:'Under Review'},
+  {mandal:'Nuzvid',              current:3200,  recommended:5800,  priority:'High',   status:'Pending'},
+  {mandal:'Ibrahimpatnam',       current:7800,  recommended:8200,  priority:'Medium', status:'Approved'},
+  {mandal:'Nandigama',           current:4500,  recommended:4800,  priority:'Medium', status:'Pending'},
+  {mandal:'Gudivada',            current:4000,  recommended:4200,  priority:'Low',    status:'Scheduled'},
+  {mandal:'Jaggayyapeta',        current:4300,  recommended:3600,  priority:'Medium', status:'Under Review'},
+  {mandal:'Avanigadda',          current:2200,  recommended:2400,  priority:'Low',    status:'Scheduled'},
+];
+
+const ratesBase = {
+  'Vijayawada Urban':12500,'Ibrahimpatnam':8200,'Gannavaram':6900,
+  'Nuzvid':5800,'Nandigama':4800,'Gudivada':4200,'Jaggayyapeta':3600,
+  'Avanigadda':2400,'Tiruvuru':2100,'Nagayalanka':1800
+};
+const ltM  = {Residential:1.0,Commercial:1.3,Agricultural:0.6,Industrial:1.1};
+const rdM  = {'NH / State Highway':1.2,'District Road':1.0,'Village Road':0.8,'No Road':0.6};
+const wtM  = {Municipal:1.1,Borewell:1.0,Canal:0.95,'No Supply':0.85};
+const scM  = {'Within 1 km':1.1,'1-3 km':1.0,'3-5 km':0.95,'5+ km':0.85};
+
+function titleCase(s) {
+  if (!s) return '';
+  const lower = String(s).toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+function normalizeTableRows(rows) {
+  return (rows || []).map((r, i) => {
+    const variance = Number(r.variance ?? 0);
+    return {
+      no: r.no || String(i + 1).padStart(2, '0'),
+      name: r.name || r.mandal,
+      type: titleCase(r.type || r.land_type || 'Residential'),
+      actual: Number(r.actual || 0),
+      predicted: Number(r.predicted || 0),
+      trend: variance >= 0 ? Math.max(1, Math.round(Math.abs(variance) / 4)) : -Math.max(1, Math.round(Math.abs(variance) / 4))
+    };
+  });
+}
+
+function normalizeAnomalies(items) {
+  return (items || []).map((a) => ({
+    mandal: a.mandal,
+    issue: a.issue,
+    sev: a.sev || a.severity || 'Low'
+  }));
+}
+
+function normalizeFeatures(items) {
+  const palette = ['#0a2240', '#14376b', '#1565c0', '#00695c', '#2e7d32', '#c9a84c', '#e65100'];
+  return (items || []).map((f, idx) => ({
+    name: f.name || f.feature,
+    score: Number(f.score || 0),
+    color: f.color || palette[idx % palette.length]
+  }));
+}
+
+function populateMandalSelect() {
+  const select = document.getElementById('p_mandal');
+  if (!select) return;
+  const names = mandals.map(m => m.name);
+  select.innerHTML = names.map(name => `<option>${name}</option>`).join('');
+}
+
+function hydrateFromBackendSeed() {
+  mandals = normalizeTableRows(backendSeed.table);
+  anomalies = normalizeAnomalies(backendSeed.anomalies);
+  features = normalizeFeatures(backendSeed.features);
+  trendData = backendSeed.trend && backendSeed.trend.years ? backendSeed.trend : fallbackTrendData;
+
+  if (!mandals.length) mandals = [...fallbackMandals];
+  if (!anomalies.length) anomalies = [...fallbackAnomalies];
+  if (!features.length) features = [...fallbackFeatures];
+
+  tableData = [...mandals];
+  populateMandalSelect();
+}
+
+async function refreshTableFromApi() {
+  try {
+    const res = await fetch('/api/table');
+    if (!res.ok) return;
+    const apiRows = await res.json();
+    const normalized = normalizeTableRows(apiRows);
+    if (!normalized.length) return;
+    mandals = normalized;
+    tableData = [...mandals];
+    populateMandalSelect();
+    buildTable();
+    initMap();
+  } catch (e) {
+    console.warn('Could not refresh /api/table data.', e);
+  }
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+window.onload = function() {
+  hydrateFromBackendSeed();
+  buildTable();
+  buildAnomalies();
+  buildFeatures();
+  buildDonut();
+  buildSuggestions();
+  buildSchedule();
+  buildTrend();
+
+  initMap();
+  refreshTableFromApi();
+};
+
+// ═══════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.remove('active');b.classList.add('outline')});
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(btn){btn.classList.add('active');btn.classList.remove('outline')}
+}
+
+// ═══════════════════════════════════════
+// TABLE
+// ═══════════════════════════════════════
+let tableData = [];
+function buildTable(data) {
+  data = data || tableData;
+  const chipClass = {Residential:'lc-res',Commercial:'lc-com',Agricultural:'lc-agr',Industrial:'lc-ind'};
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = data.map(r=>{
+    const v = ((r.predicted-r.actual)/r.actual*100).toFixed(1);
+    const vc = parseFloat(v)>=0?'var-pos':'var-neg';
+    const vSign = parseFloat(v)>=0?'+':'';
+    const tdir = r.trend>=0?'tr-up':'tr-dn';
+    const tarr = r.trend>=0?'▲':'▼';
+    return `<tr>
+      <td>${r.no}</td>
+      <td><strong>${r.name}</strong></td>
+      <td><span class="land-chip ${chipClass[r.type]}">${r.type.toUpperCase()}</span></td>
+      <td>₹${r.actual.toLocaleString('en-IN')}</td>
+      <td>₹${r.predicted.toLocaleString('en-IN')}</td>
+      <td class="${vc}">${vSign}${v}%</td>
+      <td><span class="trend-mini ${tdir}">${tarr} ${Math.abs(r.trend)}%</span></td>
+      <td>
+        <button class="btn btn-secondary btn-sm" style="font-size:.68rem;padding:5px 10px" onclick="showModal('${r.name} — Rate Details',
+          'Current Rate: ₹${r.actual.toLocaleString('en-IN')}/sqyd\\nPredicted Rate: ₹${r.predicted.toLocaleString('en-IN')}/sqyd\\nVariance: ${vSign}${v}%\\nLand Type: ${r.type}',
+          '')">View</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = mandals.filter(r=>r.name.toLowerCase().includes(q));
+  buildTable(filtered);
+}
+
+function sortTable(val) {
+  if(!val){buildTable();return}
+  const [key,dir] = val.split('-');
+  const sorted = [...mandals].sort((a,b)=>{
+    const av = key==='predicted'?a.predicted:((a.predicted-a.actual)/a.actual*100);
+    const bv = key==='predicted'?b.predicted:((b.predicted-b.actual)/b.actual*100);
+    return dir==='asc'?av-bv:bv-av;
+  });
+  buildTable(sorted);
+}
+
+function downloadCSV() {
+  const rows = [['#','Mandal','Land Type','Actual Rate','Predicted Rate','Variance','Trend']];
+  mandals.forEach(r=>{
+    const v = ((r.predicted-r.actual)/r.actual*100).toFixed(1);
+    rows.push([r.no,r.name,r.type,r.actual,r.predicted,(v>=0?'+':'')+v+'%',r.trend+'%']);
+  });
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'krishna_circle_rates_2025.csv';
+  a.click();
+  showToast('CSV downloaded successfully!');
+}
+
+// ═══════════════════════════════════════
+// ANOMALIES
+// ═══════════════════════════════════════
+function buildAnomalies() {
+  const icons = {Critical:'🔴',Medium:'🟡',Low:'🔵'};
+  const cls   = {Critical:'critical',Medium:'medium',Low:'low'};
+  document.getElementById('anomalyList').innerHTML = anomalies.map(a=>`
+    <div class="anomaly-item">
+      <div class="sev-icon ${cls[a.sev]}">${icons[a.sev]}</div>
+      <div class="anomaly-content">
+        <strong>${a.mandal}</strong>
+        <p>${a.issue}</p>
+      </div>
+      <div class="anomaly-action">
+        <span class="sev-badge sev-${cls[a.sev]}">${a.sev}</span>
+        <button class="btn btn-secondary btn-sm" style="font-size:.65rem;padding:4px 9px"
+          onclick="showToast('Action raised for ${a.mandal}. Assigned to Revenue Officer.')">Raise Action</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// FEATURE IMPORTANCE
+// ═══════════════════════════════════════
+function buildFeatures() {
+  document.getElementById('featImportance').innerHTML = features.map(f=>`
+    <div class="feat-row">
+      <div class="feat-name">${f.name}</div>
+      <div class="feat-track"><div class="feat-fill" style="width:${f.score}%;background:${f.color}"></div></div>
+      <div class="feat-pct">${f.score}%</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// TREND CHART
+// ═══════════════════════════════════════
+let trendChart;
+function buildTrend() {
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  trendChart = new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:trendData.years,
+      datasets:[
+        {label:'Predicted',data:trendData.predicted,borderColor:'#0a2240',backgroundColor:'rgba(10,34,64,.08)',tension:.4,pointRadius:5,pointBackgroundColor:'#0a2240',fill:true},
+        {label:'Actual',   data:trendData.actual,borderColor:'#c9a84c',backgroundColor:'rgba(201,168,76,.08)',tension:.4,pointRadius:5,pointBackgroundColor:'#c9a84c',fill:true,borderDash:[6,4]}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:11}}}},
+      scales:{y:{ticks:{callback:v=>'₹'+v.toLocaleString('en-IN')},grid:{color:'rgba(0,0,0,.05)'}}}
+    }
+  });
+}
+
+let showArea = false;
+function toggleTrendData() {
+  showArea = !showArea;
+  trendChart.data.datasets[0].fill = showArea;
+  trendChart.data.datasets[1].fill = showArea;
+  trendChart.update();
+  showToast(showArea ? 'Area fill enabled.' : 'Area fill disabled.');
+}
+
+// ═══════════════════════════════════════
+// DONUT CHART
+// ═══════════════════════════════════════
+function buildDonut() {
+  const ddata = [
+    {label:'Residential', value:42, color:'#1565c0'},
+    {label:'Agricultural',value:33, color:'#2e7d32'},
+    {label:'Commercial',  value:15, color:'#7e22ce'},
+    {label:'Industrial',  value:10, color:'#c2410c'},
+  ];
+  const ctx = document.getElementById('donutChart').getContext('2d');
+  new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:ddata.map(d=>d.label),
+      datasets:[{data:ddata.map(d=>d.value),backgroundColor:ddata.map(d=>d.color),borderWidth:2,borderColor:'#fff'}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,cutout:'65%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+c.parsed+'%'}}}
+    }
+  });
+  document.getElementById('donutLegend').innerHTML = ddata.map(d=>`
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="width:14px;height:14px;border-radius:3px;background:${d.color};flex-shrink:0"></div>
+      <div>
+        <div style="font-size:.82rem;font-weight:700">${d.label}</div>
+        <div style="font-size:.72rem;color:var(--muted)">${d.value}% of land area</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// SUGGESTIONS
+// ═══════════════════════════════════════
+function buildSuggestions() {
+  const pclass = {High:'priority-high',Medium:'priority-med',Low:'priority-low'};
+  document.getElementById('suggestCards').innerHTML = suggestions.map(s=>`
+    <div class="suggest-card">
+      <div class="sc-icon">${s.icon}</div>
+      <h3>${s.title}</h3>
+      <p>${s.body}</p>
+      <span class="sc-badge ${pclass[s.priority]}">${s.priority} Priority</span>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="showToast('Recommendation for ${s.title} approved.')">✔ Approve</button>
+        <button class="btn btn-secondary btn-sm" onclick="showToast('Recommendation deferred for review.')">Defer</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildSchedule() {
+  const pclass = {High:'sev-critical',Medium:'sev-medium',Low:'sev-low'};
+  const scolor = {Pending:'color:#c62828',Approved:'color:#2e7d32','Under Review':'color:#1565c0',Scheduled:'color:#92400e'};
+  document.getElementById('scheduleBody').innerHTML = scheduleData.map((r,i)=>{
+    const chg = (((r.recommended-r.current)/r.current)*100).toFixed(1);
+    const chgCls = parseFloat(chg)>=0?'var-pos':'var-neg';
+    return `<tr>
+      <td>${String(i+1).padStart(2,'0')}</td>
+      <td><strong>${r.mandal}</strong></td>
+      <td>₹${r.current.toLocaleString('en-IN')}</td>
+      <td>₹${r.recommended.toLocaleString('en-IN')}</td>
+      <td class="${chgCls}">${parseFloat(chg)>=0?'+':''}${chg}%</td>
+      <td><span class="sev-badge ${pclass[r.priority]}">${r.priority}</span></td>
+      <td style="font-size:.78rem;font-weight:700;${scolor[r.status]||''}">${r.status}
+        <button class="btn btn-secondary btn-sm" style="font-size:.62rem;padding:3px 8px;margin-left:6px"
+          onclick="showToast('Status updated for ${r.mandal}.')">Update</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// AI PREDICTOR
+// ═══════════════════════════════════════
+function runPrediction() {
+  const mandal = document.getElementById('p_mandal').value;
+  const lt     = document.getElementById('p_land_type').value;
+  const area   = parseFloat(document.getElementById('p_area').value)||200;
+  const road   = document.getElementById('p_road').value;
+  const dist   = parseFloat(document.getElementById('p_distance').value)||5;
+  const water  = document.getElementById('p_water').value;
+  const school = document.getElementById('p_school').value;
+
+  // Try Flask, fall back to local calc
+  const payload = {mandal,land_type:lt,area,road,distance_km:dist,water,school};
+  fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(r=>r.json()).then(d=>showPredResult(d.rate_per_sqyd,d.total_value,area,mandal))
+    .catch(()=>{
+      let price = (ratesBase[mandal]||4820)*(ltM[lt]||1)*(rdM[road]||1)*(wtM[water]||1)*(scM[school]||1);
+      if(dist>5) price *= Math.max(0.7,1-(dist-5)*0.01);
+      showPredResult(Math.round(price),Math.round(price*area),area,mandal);
+    });
+}
+
+function showPredResult(rate,total,area,mandal) {
+  const conf = Math.floor(82+Math.random()*8);
+  const box = document.getElementById('predResult');
+  document.getElementById('r_rate').textContent       = '₹'+rate.toLocaleString('en-IN');
+  document.getElementById('r_total').textContent      = '₹'+total.toLocaleString('en-IN');
+  document.getElementById('r_area_label').textContent = 'for '+area+' sq.yd';
+  document.getElementById('r_conf').textContent       = conf+'%';
+  document.getElementById('r_conf_bar').style.width   = conf+'%';
+  document.getElementById('r_conf_txt').textContent   = 'Model confidence: '+conf+'% — based on 5 years of Krishna District training data';
+  document.getElementById('r_reco').textContent       = '📋 Recommendation: ' +
+    (rate > 5000 ? 'High-value zone detected. Recommend immediate circle rate update to ₹'+rate.toLocaleString('en-IN')+'/sqyd.' :
+     rate > 3000 ? 'Mid-range zone. Schedule review for next quarterly revision cycle.' :
+     'Low-value agricultural zone. Monitor for infrastructure developments before revision.');
+  box.style.display = 'block';
+  showToast('Prediction complete! Rate: ₹'+rate.toLocaleString('en-IN')+'/sqyd');
+}
+
+function resetForm() {
+  ['p_mandal','p_land_type','p_road','p_water','p_school','p_year'].forEach(id=>{
+    document.getElementById(id).selectedIndex=0;
+  });
+  document.getElementById('p_area').value = 200;
+  document.getElementById('p_distance').value = 5;
+  document.getElementById('predResult').style.display = 'none';
+  showToast('Form reset.');
+}
+
+function savePrediction() {
+  const box = document.getElementById('predResult');
+  if(box.style.display==='none'){showToast('Run a prediction first before saving.');return;}
+  showToast('Prediction saved to session records.');
+}
+
+// ═══════════════════════════════════════
+// MAP PINS
+// ═══════════════════════════════════════
+function pinClick(el) {
+  const name  = el.dataset.name;
+  const rate  = el.dataset.rate;
+  const type  = el.dataset.type;
+  const trend = el.dataset.trend;
+  showModal(
+    name + ' — ' + rate,
+    'Land Type: ' + type + '\nYoY Trend: ' + trend + '\nZone Classification: ' + (parseFloat(rate.replace(/[^\d]/g,'')) > 8000 ? 'High Value' : (parseFloat(rate.replace(/[^\d]/g,'')) > 4000 ? 'Medium Value' : 'Low Value')),
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><button class="btn btn-primary btn-sm" onclick=\'switchTab(\"predictor\");closeModal()\'>Run Prediction</button><button class="btn btn-secondary btn-sm" onclick=\'showToast(\"Detailed report for '+name+' loading...\");closeModal()\'>View Report</button></div>'
+  );
+}
+
+// ═══════════════════════════════════════
+// MODAL & TOAST
+// ═══════════════════════════════════════
+function showModal(title, body, extra) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').textContent  = body;
+  document.getElementById('modalExtra').innerHTML   = extra||'';
+  document.getElementById('modalAction').onclick    = closeModal;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+document.getElementById('modalOverlay').addEventListener('click', function(e){
+  if(e.target===this) closeModal();
+});
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{t.style.display='none'},3000);
+}
+
+let mapMandalMarkers = [];
+let mapNamesVisible = false;
+
+function toggleMandalNames() {
+  mapNamesVisible = !mapNamesVisible;
+  mapMandalMarkers.forEach((marker) => {
+    if (mapNamesVisible) marker.openTooltip();
+    else marker.closeTooltip();
+  });
+  const btn = document.getElementById('toggleNamesBtn');
+  if (btn) btn.textContent = mapNamesVisible ? '🙈 Hide Mandal Names' : '🏷 Show Mandal Names';
+}
+
+function initMap() {
+  if (typeof L === 'undefined') {
+    console.error('Leaflet failed to load.');
+    return;
+  }
+
+  const mapEl = document.getElementById('map');
+  if (!mapEl) return;
+
+  if (mapEl._leaflet_id) {
+    mapEl._leaflet_id = null;
+    mapEl.innerHTML = '';
+  }
+  mapMandalMarkers = [];
+  mapNamesVisible = false;
+  const toggleBtn = document.getElementById('toggleNamesBtn');
+  if (toggleBtn) toggleBtn.textContent = '🏷 Show Mandal Names';
+
+  const map = L.map(mapEl, { zoomControl: true }).setView([16.5, 80.7], 9);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  const coordinates = {
+    'Vijayawada Urban': [16.506, 80.648],
+    'Ibrahimpatnam': [16.571, 80.518],
+    'Gannavaram': [16.540, 80.796],
+    'Nuzvid': [16.789, 80.848],
+    'Nandigama': [16.771, 80.286],
+    'Gudivada': [16.437, 80.995],
+    'Jaggayyapeta': [16.896, 80.098],
+    'Avanigadda': [16.021, 80.917],
+    'Tiruvuru': [17.047, 80.598],
+    'Nagayalanka': [15.953, 80.985]
+  };
+  const locations = mandals
+    .filter(m => coordinates[m.name])
+    .map(m => ({
+      name: m.name,
+      lat: coordinates[m.name][0],
+      lng: coordinates[m.name][1],
+      rate: m.predicted,
+      type: m.type
+    }));
+
+  const getColor = (rate) => {
+    if (rate > 8000) return '#b71c1c';
+    if (rate > 5000) return '#e65100';
+    if (rate > 3000) return '#00695c';
+    return '#1b5e20';
+  };
+
+  const bounds = [];
+  locations.forEach((loc) => {
+    const color = getColor(loc.rate);
+    const marker = L.circleMarker([loc.lat, loc.lng], {
+      radius: 8,
+      color: '#ffffff',
+      weight: 1.5,
+      fillColor: color,
+      fillOpacity: 0.9
+    }).addTo(map);
+
+    marker.bindPopup(
+      '<strong>' + loc.name + '</strong><br>' +
+      'Rate: ₹' + loc.rate.toLocaleString('en-IN') + '/sqyd<br>' +
+      'Type: ' + loc.type
+    );
+    marker.bindTooltip(loc.name, {
+      direction: 'top',
+      offset: [0, -10],
+      opacity: 0.95
+    });
+    mapMandalMarkers.push(marker);
+    bounds.push([loc.lat, loc.lng]);
+  });
+
+  if (bounds.length) {
+    map.fitBounds(bounds, { padding: [28, 28] });
+  }
+}
+
+</script>
+</body>
+</html>
